@@ -1,0 +1,27 @@
+$ patchlint scan --rule DL009 tests/fixtures/DL009/bad/Dockerfile
+tests/fixtures/DL009/bad/Dockerfile:3: [DL009/medium] EXPOSE includes port 22 (SSH).
+    fix: Remove port 22 and the SSH server; use `docker exec` for shell access.
+
+1 finding: 0 high, 1 medium, 0 low
+exit=1
+
+$ patchlint scan --rule DL009 tests/fixtures/DL009/good/Dockerfile
+
+0 finding(s)
+exit=0
+
+$ cat cases.Dockerfile
+FROM python:3.12-slim
+EXPOSE 80 22/tcp
+EXPOSE 22/udp 2222 23-30
+USER nobody
+$ patchlint scan --rule DL009 cases.Dockerfile
+cases.Dockerfile:2: [DL009/medium] EXPOSE includes port 22 (SSH).
+    fix: Remove port 22 and the SSH server; use `docker exec` for shell access.
+
+1 finding: 0 high, 1 medium, 0 low
+
+$ pytest -q && ruff check . && mypy
+158 passed in 0.28s
+All checks passed!
+Success: no issues found in 41 source files
