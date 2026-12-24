@@ -1,0 +1,32 @@
+$ patchlint scan --rule DL010 tests/fixtures/DL010/bad/Dockerfile
+tests/fixtures/DL010/bad/Dockerfile:3: [DL010/medium] `chmod 777` makes files writable by every user.
+    fix: Use the narrowest mode that works (e.g. `755` or `750`) and `chown` the files to the user that needs to write.
+
+1 finding: 0 high, 1 medium, 0 low
+exit=1
+
+$ patchlint scan --rule DL010 tests/fixtures/DL010/good/Dockerfile
+
+0 finding(s)
+exit=0
+
+$ cat -n cases.Dockerfile
+     1	FROM debian:12-slim
+     2	RUN chmod 755 /app/run.sh && chmod 1777 /tmp
+     3	RUN chmod -R 777 /app
+     4	RUN find /data -type f -exec chmod a+rwx {} +
+     5	RUN chmod u+rwx /app
+     6	RUN echo chmod 777
+     7	USER nobody
+$ patchlint scan --rule DL010 cases.Dockerfile
+cases.Dockerfile:3: [DL010/medium] `chmod 777` makes files writable by every user.
+    fix: Use the narrowest mode that works (e.g. `755` or `750`) and `chown` the files to the user that needs to write.
+cases.Dockerfile:4: [DL010/medium] `chmod a+rwx` makes files writable by every user.
+    fix: Use the narrowest mode that works (e.g. `755` or `750`) and `chown` the files to the user that needs to write.
+
+2 findings: 0 high, 2 medium, 0 low
+
+$ pytest -q && ruff check . && mypy
+183 passed in 0.33s
+All checks passed!
+Success: no issues found in 41 source files
