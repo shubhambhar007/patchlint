@@ -1,0 +1,32 @@
+$ patchlint scan --rule DL005 tests/fixtures/DL005/bad/Dockerfile
+tests/fixtures/DL005/bad/Dockerfile:3: [DL005/low] `apt-get install` runs without `--no-install-recommends`, so recommended packages are installed too.
+    fix: Add `--no-install-recommends` to the install command.
+
+1 finding: 0 high, 0 medium, 1 low
+exit=1
+
+$ patchlint scan --rule DL005 tests/fixtures/DL005/good/Dockerfile
+
+0 finding(s)
+exit=0
+
+$ cat -n cases.Dockerfile
+     1	FROM debian:12-slim
+     2	RUN apt-get update && apt-get install -y curl
+     3	RUN apt-get install -y --no-install-recommends git
+     4	RUN apt -y install wget
+     5	RUN apt-get -o APT::Install-Recommends=false install -y jq
+     6	RUN apt-get remove -y curl
+     7	USER nobody
+$ patchlint scan --rule DL005 cases.Dockerfile
+cases.Dockerfile:2: [DL005/low] `apt-get install` runs without `--no-install-recommends`, so recommended packages are installed too.
+    fix: Add `--no-install-recommends` to the install command.
+cases.Dockerfile:4: [DL005/low] `apt-get install` runs without `--no-install-recommends`, so recommended packages are installed too.
+    fix: Add `--no-install-recommends` to the install command.
+
+2 findings: 0 high, 0 medium, 2 low
+
+$ pytest -q && ruff check . && mypy
+182 passed in 0.32s
+All checks passed!
+Success: no issues found in 41 source files
